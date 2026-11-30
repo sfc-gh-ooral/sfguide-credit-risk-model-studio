@@ -52,7 +52,7 @@ flowchart LR
 | ML Observability | `CREDIT_DEFAULT_V1_MONITOR` with the champion's training sample as baseline and a `FILE_TYPE` segment |
 | Tasks | `SCORE_PORTFOLIO_TASK`, run once with `EXECUTE TASK` when a validator promotes V2 |
 | `AI_COMPLETE` | Model card sections drafted from registry metrics and drift results |
-| Least-privilege role | The app reads data and writes only to `EW_ACTIONS` and `MODEL_APPROVALS` |
+| Least-privilege role | `CREDIT_RISK_STUDIO_ROLE` builds and owns only objects in `CREDIT_RISK_STUDIO`; the app writes rows only to `EW_ACTIONS` and `MODEL_APPROVALS`, and on promotion also moves model aliases and runs `SCORE_PORTFOLIO_TASK` |
 
 **Point-in-time training.** `ML.TRAINING_SPINE` observes performing loans at months 3 and 9 on book and labels them 1 if their first 90+ DPD month falls in the next 12 months. Only loans with a full 12-month window are kept. `generate_training_set` joins features as of each observation date, so no future data leaks in.
 
@@ -91,7 +91,7 @@ Open the cloned repository in Cortex Code and work through these phases. Each en
    Done when the views return one row per loan per statement month and `TRAINING_SPINE` produces labeled rows.
 4. **Adapt the model.** "Change the default label to our charge-off definition, add our bureau attributes to `LOAN_BEHAVIOR` as version 2, and train a challenger. Show me the feature DataFrames before registering anything."
    Done when the challenger is logged with out-of-time metrics and calibration by your segments.
-5. **Tighten governance.** "Add LGD by product from our loss data, replace the file-type fairness check with our segment set, and confirm the app role can only write to the two action tables."
+5. **Tighten governance.** "Add LGD by product from our loss data, replace the file-type fairness check with our segment set, and split out an app role that can only write to the two action tables and promote models."
    Done when expected loss uses your LGD and the model card shows your segments.
 6. **Validate.** Run the checks below before anyone relies on it.
 
@@ -110,5 +110,5 @@ Open the cloned repository in Cortex Code and work through these phases. Each en
 
 - **Reconcile.** Compare active balance, the 30+ DPD rate, and vintage default curves for one month with your risk reports before trusting the model outputs.
 - **Re-check the model.** Confirm out-of-time AUC, calibration by decile, and segment results on your own holdout, and review the reason codes for a sample of queue accounts.
-- **Check access.** Confirm the app's role reads only what it needs and writes only to `EW_ACTIONS` and `MODEL_APPROVALS`.
+- **Check access.** The pack's single role owns every object, so before production give the app a separate role that reads only what it needs and writes only to `EW_ACTIONS` and `MODEL_APPROVALS`, plus promotion.
 - **Review the limitations.** Read the README's Known limitations, especially that reason codes aren't adverse-action reasons and the fairness check isn't a fair-lending analysis.
