@@ -101,32 +101,22 @@ Check your own usage in Snowsight. Credit prices vary by edition and region.
 
 Run `sql/cleanup.sql` in a worksheet. It drops the database (including the feature views' dynamic tables, the model and its versions, the monitor, procedures, and the task), the warehouse, and the role.
 
-## How the data and stories work
-
-`scripts/gen-core.mjs` defines every row with a seeded integer hash. `sql/setup.sql` ports the same formulas to SQL, so live tables match the bundled sample row for row: 216,870 active loans and $4,177,438,082.71 in balance, both ways. See [`data/README.md`](data/README.md) for the planted stories. On this synthetic data set:
-
-1. **Utilization drift:** PSI for revolving utilization crosses 0.25 in 2026-06 and reaches 0.34 by 2026-09 (fixed-bin SQL PSI). The model monitor's own PSI shows the same trend (0.35 for 2026-09).
-2. **New-to-credit underprediction:** the champion predicts 6.7% vs. 11.2% observed for new-to-credit borrowers out of time. The challenger narrows the gap to 8.0%.
-3. **Early-warning accounts:** 150 planted performing loans whose utilization spikes and payments fall short in the last three months. In the live run they hold most of the top of the queue; exact counts are in [`data/README.md`](data/README.md).
-
-The challenger (V2) adds months on bureau and trains on vintages through 2025-03. Out of time it scores AUC 0.733 vs. 0.724 for the champion (V1), on this synthetic data set.
-
-## Build it with Cortex Code
-
-The training code in `ML.TRAIN_MODELS` (and `notebooks/credit_risk_training.ipynb`) came from prompts like these in Cortex Code:
-
-- "Register a LOAN entity and two Snowflake-managed feature views in the Feature Store: static loan terms, and monthly bureau and payment behavior with 3- and 6-month windows. Show me the feature DataFrames before registering."
-- "Build a point-in-time training set at months 3 and 9 on book with a 12-month 90+ DPD label. Train XGBoost with a small sweep, compare on an out-of-time vintage window, and log the best run to the Model Registry with metrics, explainability, and a CHAMPION alias."
-- "Score the performing book with `model.run` for every aliased version, and store the top three positive SHAP contributions from `explain` as reason codes."
-- "Create a model monitor on the champion with its training sample as the baseline, and compute fixed-bin PSI by feature and month in SQL for the app."
-
-`notebooks/credit_risk_training.ipynb` carries the same code for a Snowflake Notebook on Container Runtime. In this pack, the tested live path is the stored procedure; the notebook is provided for teams that prefer to iterate there.
-
 ## Customize with Cortex Code
 
 - "Point the Feature Store at my bureau and payment tables. Propose entity keys and show the feature views before creating anything."
 - "Train a challenger with LightGBM, compare it to the champion, and draft the MRM documentation differences."
 - "Schedule weekly scoring and monitoring with a least-privilege role."
+
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
+## How it works
+
+- **Data:** `scripts/gen-core.mjs` and `sql/setup.sql` use the same seeded integer hash, so Sample and Live match row for row. The three planted stories (utilization drift, new-to-credit underprediction, 150 rising-risk accounts) are in [data/README.md](data/README.md).
+- **Model lifecycle:** Feature Store views feed `ML.TRAIN_MODELS`, which logs V1 and V2 to the Model Registry; `ML.SCORE_PORTFOLIO` scores the book and stores SHAP reason codes.
+- **Training code:** `ML.TRAIN_MODELS` is the tested path; `notebooks/credit_risk_training.ipynb` carries the same code for a Snowflake Notebook on Container Runtime.
+- **Data layer:** `lib/credit-data.ts` is the interface, with a Sample source (bundled JSON) and a Live source (`app/api/`, bind variables only).
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 ## Known limitations
 
@@ -141,6 +131,7 @@ The training code in `ML.TRAIN_MODELS` (and `notebooks/credit_risk_training.ipyn
 ## Repository layout
 
 ```text
+BUILD-GUIDE.md       Architecture, KPIs, and how to adapt the pack with Cortex Code
 app/                 Next.js app (App Router); app/api/ holds the live-mode routes
 components/          UI components (header, Sample/Live switch, staged AI progress, story bar)
 lib/                 credit-data.ts (client interface), mock-source.ts (bundled data), live-queries.ts + snowflake.ts (live, bind variables only)
