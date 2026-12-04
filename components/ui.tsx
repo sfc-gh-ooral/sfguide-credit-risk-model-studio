@@ -70,7 +70,7 @@ export function PoweredBy({ children, preview }: { children: React.ReactNode; pr
   return (
     <span className="chip" title="Snowflake capability behind this component">
       <Layers className="w-3 h-3" style={{ color: 'var(--emerald)' }} aria-hidden />Powered by {children}
-      {preview && <span className="chip-amber rounded-full px-1.5 py-px text-[10px] font-bold">Preview</span>}
+      {preview && <span className="chip-amber rounded-full px-1.5 py-px text-[11px] font-bold">Preview</span>}
     </span>
   );
 }

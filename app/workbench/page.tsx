@@ -125,7 +125,24 @@ export default function Workbench() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2" eyebrow="Experiments" title="Training runs" right={<PoweredBy>Snowflake ML (XGBoost in a warehouse)</PoweredBy>}>
-          <div className="overflow-x-auto -mx-5">
+          {/* Phones: stacked runs so AUC, KS and Gini stay on screen; the table returns from md. */}
+          <ul className="md:hidden -mx-5 border-t" style={{ borderColor: 'var(--line)' }}>
+            {runs.map((r) => (
+              <li key={r.runId} className="px-5 py-3 border-b" style={{ borderColor: 'var(--line)' }}>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold" style={{ color: COLOR[r.version] }}>{r.runId}</span>
+                  {r.logged ? <span className="chip chip-emerald">Logged as {r.version}</span> : <span className="text-xs text-muted">Not logged</span>}
+                </div>
+                <div className="flex flex-wrap gap-x-4 mt-1 text-sm num text-ink-2">
+                  <span>OOT AUC <strong className="text-ink">{r.auc.toFixed(4)}</strong></span>
+                  <span>KS <strong className="text-ink">{r.ks.toFixed(4)}</strong></span>
+                  <span>Gini <strong className="text-ink">{r.gini.toFixed(4)}</strong></span>
+                </div>
+                <div className="text-xs text-muted font-mono mt-1 [overflow-wrap:anywhere]">{Object.entries(r.params).map(([k, v]) => `${k}=${v}`).join(' ')}</div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block overflow-x-auto -mx-5">
             <table className="tbl min-w-[560px]">
               <thead><tr><th className="pl-5">Run</th><th>Parameters</th><th>OOT AUC</th><th>KS</th><th>Gini</th><th className="pr-5">Registry</th></tr></thead>
               <tbody>
