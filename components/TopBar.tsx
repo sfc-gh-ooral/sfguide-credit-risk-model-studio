@@ -61,7 +61,7 @@ export function TopBar() {
           <Mark />
           <span className="leading-tight hidden sm:block">
             <span className="font-display text-[17px] text-ink block">Credit Risk Model Studio</span>
-            <span className="text-[10.5px] font-semibold tracking-wide text-muted">Governed ML on Snowflake · example</span>
+            <span className="text-[11px] font-semibold tracking-wide text-muted">Governed ML on Snowflake · example</span>
           </span>
         </Link>
         <nav className="hidden lg:block lg:flex-1 overflow-x-auto lg:mx-2 -mx-1 px-1" aria-label="Main">
