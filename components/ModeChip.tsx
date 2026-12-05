@@ -3,7 +3,7 @@
 // Header Sample/Live switch. Live needs a Snowflake connection configured on the server; without one,
 // choosing Live opens the setup steps (the app never asks for credentials in the browser).
 import { Database, FlaskConical, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
 import { type Mode, setPreferredMode, useMode } from '@/lib/mode';
 
@@ -13,6 +13,16 @@ const LIVE_GUIDE = `${REPO}#live-mode-deploy-to-your-account`;
 export function ModeChip() {
   const { mode, configured } = useMode();
   const [help, setHelp] = useState(false);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  // Move focus into the dialog when it opens; Escape closes it and returns focus to the Live button.
+  useEffect(() => {
+    if (!help) return;
+    const opener = document.activeElement as HTMLElement | null;
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setHelp(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); opener?.focus(); };
+  }, [help]);
   if (!mode) return <div className="mode-switch" style={{ width: 132, height: 32 }} aria-hidden />;
 
   const choose = (next: Mode) => {
@@ -40,7 +50,7 @@ export function ModeChip() {
           <div role="dialog" aria-modal="true" aria-labelledby="live-help-title" className="card max-w-lg w-full p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 id="live-help-title" className="font-display text-xl text-ink">Connect Snowflake to use Live mode</h2>
-              <button className="p-1 rounded text-muted" onClick={() => setHelp(false)} aria-label="Close"><X className="w-4 h-4" /></button>
+              <button ref={closeBtn} className="p-1 rounded text-muted" onClick={() => setHelp(false)} aria-label="Close"><X className="w-4 h-4" /></button>
             </div>
             {HOSTED_EXAMPLE ? (
               <p className="text-sm text-ink-2 leading-relaxed">

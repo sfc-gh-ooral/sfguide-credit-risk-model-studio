@@ -101,17 +101,18 @@ export default function Monitoring() {
         <Card className="lg:col-span-3" eyebrow="Characteristic stability" title="PSI heatmap by feature">
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-separate" style={{ borderSpacing: 3 }}>
-              <thead><tr><th className="text-left text-muted font-semibold pr-2">Feature</th>{d.data.psi.map((r) => <th key={String(r.month)} className="text-muted font-semibold">{String(r.month).slice(2)}</th>)}</tr></thead>
+              <thead><tr><th className="text-left text-muted font-semibold pr-2">Feature</th>{d.data.psi.map((r, i) => <th key={String(r.month)} className={`text-muted font-semibold ${i < d.data!.psi.length - 5 ? 'hidden md:table-cell' : ''}`}>{String(r.month).slice(2)}</th>)}</tr></thead>
               <tbody>
                 {FEATS.map((f) => (
                   <tr key={f}>
                     <td className="pr-2 whitespace-nowrap"><button className={`text-left font-semibold ${feat === f ? 'text-ink underline' : 'text-ink-2'}`} onClick={() => setFeat(f)}>{featureLabel(f)}</button></td>
-                    {d.data!.psi.map((r) => <td key={String(r.month)} className="text-center rounded-md py-1.5 num font-semibold" style={heat(Number(r[f]), t)}>{Number(r[f]).toFixed(2)}</td>)}
+                    {d.data!.psi.map((r, i) => <td key={String(r.month)} className={`text-center rounded-md py-1.5 num font-semibold ${i < d.data!.psi.length - 5 ? 'hidden md:table-cell' : ''}`} style={heat(Number(r[f]), t)}>{Number(r[f]).toFixed(2)}</td>)}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="md:hidden text-[11px] text-muted mt-2">Latest five months shown; wider screens show the full history.</p>
           <div className="flex flex-wrap gap-3 text-[11px] text-muted mt-3">
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: 'var(--emerald-bg)' }} />Stable (&lt; 0.10)</span>
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: 'var(--amber-bg)' }} />Watch (0.10–{t})</span>

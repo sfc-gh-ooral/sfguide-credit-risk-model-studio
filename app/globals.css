@@ -5,10 +5,10 @@
    badges, and Tailwind utilities share one palette. */
 :root {
   --bg: #f6f3ec; --bg-2: #eee9dd; --card: #ffffff; --card-2: #fbf9f4; --glass: rgba(246, 243, 236, 0.94);
-  --ink: #13201c; --ink-2: #44524c; --muted: #7b8681; --line: #e2dccf; --line-2: #ece7dc;
-  --emerald: #0e7c66; --emerald-2: #14a383; --emerald-bg: #dcf1e9;
+  --ink: #13201c; --ink-2: #44524c; --muted: #5c6561; --line: #e2dccf; --line-2: #ece7dc;
+  --emerald: #0d7762; --emerald-2: #14a383; --emerald-bg: #dcf1e9;
   --indigo: #3d4bb0; --indigo-2: #6270d6; --indigo-bg: #e3e6fb;
-  --amber: #b86e06; --amber-bg: #fbedd5; --coral: #cc4527; --coral-bg: #fbe2da;
+  --amber: #905605; --amber-bg: #fbedd5; --coral: #af3b22; --coral-bg: #fbe2da;
   --grid: rgba(19, 32, 28, 0.045); --shadow: 0 1px 2px rgba(19, 32, 28, .05), 0 8px 24px -12px rgba(19, 32, 28, .14);
   --hero: radial-gradient(1200px 380px at 12% -10%, rgba(20, 163, 131, .16), transparent 60%),
           radial-gradient(900px 340px at 92% -20%, rgba(98, 112, 214, .14), transparent 60%);
@@ -17,7 +17,7 @@
 /* Dark theme: set by the inline script in app/layout.tsx from the saved choice or the OS setting. */
 :root[data-theme="dark"] {
   --bg: #0a1311; --bg-2: #0e1a17; --card: #111d1a; --card-2: #0f1916; --glass: rgba(10, 19, 17, 0.93);
-  --ink: #e8f1ed; --ink-2: #a8b9b2; --muted: #6f817b; --line: #1f302b; --line-2: #19272300;
+  --ink: #e8f1ed; --ink-2: #a8b9b2; --muted: #758680; --line: #1f302b; --line-2: #19272300;
   --emerald: #2cc59f; --emerald-2: #5fe0bd; --emerald-bg: rgba(44, 197, 159, .13);
   --indigo: #8b98ff; --indigo-2: #aab4ff; --indigo-bg: rgba(139, 152, 255, .14);
   --amber: #f0b34a; --amber-bg: rgba(240, 179, 74, .13); --coral: #ff7b5c; --coral-bg: rgba(255, 123, 92, .13);

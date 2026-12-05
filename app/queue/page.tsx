@@ -99,7 +99,7 @@ export default function QueuePage() {
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-muted" aria-hidden />
             <span className="sr-only">Search accounts</span>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Account or name"
-              className="pl-8 pr-3 py-1.5 rounded-full text-xs border w-44" style={{ background: 'var(--bg-2)', borderColor: 'var(--line)', color: 'var(--ink)' }} />
+              className="pl-8 pr-3 py-1.5 rounded-full text-xs border w-44 placeholder:text-muted" style={{ background: 'var(--bg-2)', borderColor: 'var(--line)', color: 'var(--ink)' }} />
           </label>
           <div className="seg" role="group" aria-label="File type">
             {['ALL', 'THICK', 'THIN', 'NEW_TO_CREDIT'].map((f) => (
@@ -111,7 +111,35 @@ export default function QueuePage() {
           </div>
         </>
       }>
-        <div className="overflow-x-auto -mx-5">
+        {/* Phones: one stacked row per account so PD and change never sit behind a horizontal scroll. */}
+        <ul className="md:hidden -mx-5 border-t" style={{ borderColor: 'var(--line)' }}>
+          {pageRows.map(({ a, s, act }) => (
+            <li key={a.accountId} className="border-b" style={{ borderColor: 'var(--line)' }}>
+              <Link href={`/account/?id=${a.accountId}`} className="block px-5 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-ink">{a.accountId}</div>
+                    <div className="text-xs text-muted">{a.borrowerName} · {a.state} · {a.product === 'AUTO' ? 'Auto' : 'Personal'}, {FILE_TYPE_LABELS[a.fileType]}</div>
+                  </div>
+                  {act ? <span className={`chip ${ACTION_CHIP[act.action]}`}>{act.action === 'OUTREACH' ? 'Outreach' : act.action === 'WATCHLIST' ? 'Watchlist' : 'Dismissed'}</span>
+                    : <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0" style={{ color: 'var(--emerald)' }}>Review<ArrowUpRight className="w-3.5 h-3.5" aria-hidden /></span>}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-sm num">
+                  <span><span className="text-muted">{fmtPct(s.pdPrev)}</span> → <strong className="text-ink">{fmtPct(s.pd)}</strong></span>
+                  <span className="chip chip-coral num">+{((s.pd - s.pdPrev) * 100).toFixed(1)} pts</span>
+                  <span className="text-ink-2">{fmtUsd(a.balance)}</span>
+                </div>
+                <div className="flex flex-wrap gap-1 mt-2">{s.reasons.slice(0, 3).map((r) => <span key={r.feature} className="chip">{featureLabel(r.feature)}</span>)}</div>
+              </Link>
+            </li>
+          ))}
+          {rows.length === 0 && (
+            <li className="text-center py-10 text-muted text-sm">
+              No accounts match these filters. <button className="underline" onClick={() => { setFilter('all'); setFile('ALL'); setSearch(''); }}>Clear filters</button>
+            </li>
+          )}
+        </ul>
+        <div className="hidden md:block overflow-x-auto -mx-5">
           <table className="tbl min-w-[960px]">
             <thead><tr>
               <th className="pl-5">Account</th><th>Segment</th><th>Balance</th><th>PD 3 mo ago → now</th><th>Change</th><th>Top reason codes</th><th className="pr-5">Status</th>
